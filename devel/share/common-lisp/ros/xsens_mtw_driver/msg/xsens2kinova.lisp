@@ -1,0 +1,190 @@
+; Auto-generated. Do not edit!
+
+
+(cl:in-package xsens_mtw_driver-msg)
+
+
+;//! \htmlinclude xsens2kinova.msg.html
+
+(cl:defclass <xsens2kinova> (roslisp-msg-protocol:ros-message)
+  ((position
+    :reader position
+    :initarg :position
+    :type (cl:vector cl:float)
+   :initform (cl:make-array 3 :element-type 'cl:float :initial-element 0.0))
+   (attitude
+    :reader attitude
+    :initarg :attitude
+    :type (cl:vector cl:float)
+   :initform (cl:make-array 3 :element-type 'cl:float :initial-element 0.0))
+   (velocity_pos
+    :reader velocity_pos
+    :initarg :velocity_pos
+    :type (cl:vector cl:float)
+   :initform (cl:make-array 3 :element-type 'cl:float :initial-element 0.0))
+   (velocity_att
+    :reader velocity_att
+    :initarg :velocity_att
+    :type (cl:vector cl:float)
+   :initform (cl:make-array 3 :element-type 'cl:float :initial-element 0.0)))
+)
+
+(cl:defclass xsens2kinova (<xsens2kinova>)
+  ())
+
+(cl:defmethod cl:initialize-instance :after ((m <xsens2kinova>) cl:&rest args)
+  (cl:declare (cl:ignorable args))
+  (cl:unless (cl:typep m 'xsens2kinova)
+    (roslisp-msg-protocol:msg-deprecation-warning "using old message class name xsens_mtw_driver-msg:<xsens2kinova> is deprecated: use xsens_mtw_driver-msg:xsens2kinova instead.")))
+
+(cl:ensure-generic-function 'position-val :lambda-list '(m))
+(cl:defmethod position-val ((m <xsens2kinova>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader xsens_mtw_driver-msg:position-val is deprecated.  Use xsens_mtw_driver-msg:position instead.")
+  (position m))
+
+(cl:ensure-generic-function 'attitude-val :lambda-list '(m))
+(cl:defmethod attitude-val ((m <xsens2kinova>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader xsens_mtw_driver-msg:attitude-val is deprecated.  Use xsens_mtw_driver-msg:attitude instead.")
+  (attitude m))
+
+(cl:ensure-generic-function 'velocity_pos-val :lambda-list '(m))
+(cl:defmethod velocity_pos-val ((m <xsens2kinova>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader xsens_mtw_driver-msg:velocity_pos-val is deprecated.  Use xsens_mtw_driver-msg:velocity_pos instead.")
+  (velocity_pos m))
+
+(cl:ensure-generic-function 'velocity_att-val :lambda-list '(m))
+(cl:defmethod velocity_att-val ((m <xsens2kinova>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader xsens_mtw_driver-msg:velocity_att-val is deprecated.  Use xsens_mtw_driver-msg:velocity_att instead.")
+  (velocity_att m))
+(cl:defmethod roslisp-msg-protocol:serialize ((msg <xsens2kinova>) ostream)
+  "Serializes a message object of type '<xsens2kinova>"
+  (cl:map cl:nil #'(cl:lambda (ele) (cl:let ((bits (roslisp-utils:encode-double-float-bits ele)))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 32) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 40) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 48) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 56) bits) ostream)))
+   (cl:slot-value msg 'position))
+  (cl:map cl:nil #'(cl:lambda (ele) (cl:let ((bits (roslisp-utils:encode-double-float-bits ele)))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 32) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 40) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 48) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 56) bits) ostream)))
+   (cl:slot-value msg 'attitude))
+  (cl:map cl:nil #'(cl:lambda (ele) (cl:let ((bits (roslisp-utils:encode-double-float-bits ele)))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 32) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 40) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 48) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 56) bits) ostream)))
+   (cl:slot-value msg 'velocity_pos))
+  (cl:map cl:nil #'(cl:lambda (ele) (cl:let ((bits (roslisp-utils:encode-double-float-bits ele)))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 32) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 40) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 48) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 56) bits) ostream)))
+   (cl:slot-value msg 'velocity_att))
+)
+(cl:defmethod roslisp-msg-protocol:deserialize ((msg <xsens2kinova>) istream)
+  "Deserializes a message object of type '<xsens2kinova>"
+  (cl:setf (cl:slot-value msg 'position) (cl:make-array 3))
+  (cl:let ((vals (cl:slot-value msg 'position)))
+    (cl:dotimes (i 3)
+    (cl:let ((bits 0))
+      (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 8) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 32) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 40) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 48) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 56) bits) (cl:read-byte istream))
+    (cl:setf (cl:aref vals i) (roslisp-utils:decode-double-float-bits bits)))))
+  (cl:setf (cl:slot-value msg 'attitude) (cl:make-array 3))
+  (cl:let ((vals (cl:slot-value msg 'attitude)))
+    (cl:dotimes (i 3)
+    (cl:let ((bits 0))
+      (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 8) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 32) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 40) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 48) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 56) bits) (cl:read-byte istream))
+    (cl:setf (cl:aref vals i) (roslisp-utils:decode-double-float-bits bits)))))
+  (cl:setf (cl:slot-value msg 'velocity_pos) (cl:make-array 3))
+  (cl:let ((vals (cl:slot-value msg 'velocity_pos)))
+    (cl:dotimes (i 3)
+    (cl:let ((bits 0))
+      (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 8) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 32) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 40) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 48) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 56) bits) (cl:read-byte istream))
+    (cl:setf (cl:aref vals i) (roslisp-utils:decode-double-float-bits bits)))))
+  (cl:setf (cl:slot-value msg 'velocity_att) (cl:make-array 3))
+  (cl:let ((vals (cl:slot-value msg 'velocity_att)))
+    (cl:dotimes (i 3)
+    (cl:let ((bits 0))
+      (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 8) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 32) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 40) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 48) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 56) bits) (cl:read-byte istream))
+    (cl:setf (cl:aref vals i) (roslisp-utils:decode-double-float-bits bits)))))
+  msg
+)
+(cl:defmethod roslisp-msg-protocol:ros-datatype ((msg (cl:eql '<xsens2kinova>)))
+  "Returns string type for a message object of type '<xsens2kinova>"
+  "xsens_mtw_driver/xsens2kinova")
+(cl:defmethod roslisp-msg-protocol:ros-datatype ((msg (cl:eql 'xsens2kinova)))
+  "Returns string type for a message object of type 'xsens2kinova"
+  "xsens_mtw_driver/xsens2kinova")
+(cl:defmethod roslisp-msg-protocol:md5sum ((type (cl:eql '<xsens2kinova>)))
+  "Returns md5sum for a message object of type '<xsens2kinova>"
+  "d528795cb9e5d6ca194ab33995c35df5")
+(cl:defmethod roslisp-msg-protocol:md5sum ((type (cl:eql 'xsens2kinova)))
+  "Returns md5sum for a message object of type 'xsens2kinova"
+  "d528795cb9e5d6ca194ab33995c35df5")
+(cl:defmethod roslisp-msg-protocol:message-definition ((type (cl:eql '<xsens2kinova>)))
+  "Returns full string definition for message of type '<xsens2kinova>"
+  (cl:format cl:nil "float64[3] position~%float64[3] attitude~%float64[3] velocity_pos~%float64[3] velocity_att~%~%"))
+(cl:defmethod roslisp-msg-protocol:message-definition ((type (cl:eql 'xsens2kinova)))
+  "Returns full string definition for message of type 'xsens2kinova"
+  (cl:format cl:nil "float64[3] position~%float64[3] attitude~%float64[3] velocity_pos~%float64[3] velocity_att~%~%"))
+(cl:defmethod roslisp-msg-protocol:serialization-length ((msg <xsens2kinova>))
+  (cl:+ 0
+     0 (cl:reduce #'cl:+ (cl:slot-value msg 'position) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 8)))
+     0 (cl:reduce #'cl:+ (cl:slot-value msg 'attitude) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 8)))
+     0 (cl:reduce #'cl:+ (cl:slot-value msg 'velocity_pos) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 8)))
+     0 (cl:reduce #'cl:+ (cl:slot-value msg 'velocity_att) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 8)))
+))
+(cl:defmethod roslisp-msg-protocol:ros-message-to-list ((msg <xsens2kinova>))
+  "Converts a ROS message object to a list"
+  (cl:list 'xsens2kinova
+    (cl:cons ':position (position msg))
+    (cl:cons ':attitude (attitude msg))
+    (cl:cons ':velocity_pos (velocity_pos msg))
+    (cl:cons ':velocity_att (velocity_att msg))
+))

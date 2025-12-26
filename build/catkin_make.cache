@@ -1,0 +1,2 @@
+beginner_tutorials:xsens_mtw_driver
+-DCATKIN_DEVEL_PREFIX=/home/meb03b/yen_ws/devel -DCMAKE_INSTALL_PREFIX=/home/meb03b/yen_ws/install -G Unix Makefiles

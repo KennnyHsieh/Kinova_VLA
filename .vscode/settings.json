@@ -1,0 +1,12 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/home/meb03b/yen_ws/devel/lib/python3/dist-packages",
+        "/home/meb03b/lee_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/meb03b/yen_ws/devel/lib/python3/dist-packages",
+        "/home/meb03b/lee_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages"
+    ]
+}
