@@ -39,7 +39,6 @@
 
 // [Utilities]
 #include "utilities.h" 
-// 請確保 conio.h 存在，若無可移除鍵盤相關程式碼
 #include "beginner_tutorials/conio.h" 
 
 namespace k_api = Kinova::Api;
@@ -50,9 +49,11 @@ namespace k_api = Kinova::Api;
 // ==========================================
 // 全域變數
 // ==========================================
-Eigen::VectorXd target_pose_(6); // [x, y, z, roll, pitch, yaw]
-Eigen::VectorXd target_vel_(6);  // [vx, vy, vz, wx, wy, wz]
+Eigen::VectorXd imu_pose_(6); // [x, y, z, roll, pitch, yaw]
+Eigen::VectorXd imu_vel_(6);  // [vx, vy, vz, wx, wy, wz]
 Eigen::VectorXd current_pose_(6);
+Eigen::VectorXd current_vel_(6);
+Eigen::VectorXd desired_pose_(6);   // kinova's desired pose
 bool control_running_ = true;
 bool g_data_received = false;
 
@@ -118,17 +119,17 @@ void send_gripper_command(k_api::Base::BaseClient* base, float value) {
 
 // ROS Callback
 void ros_callback(const xsens_mtw_driver::xsens2kinova::ConstPtr& msg) {
-    // Scaling X 軸 1.2 倍
-    target_pose_ << msg->position[0] * 1.2, 
+    // Scaling
+    imu_pose_ << msg->position[0] * 2.0, 
                     msg->position[1], 
-                    msg->position[2], 
+                    msg->position[2] * 1.5, 
                     msg->attitude[0], 
                     msg->attitude[1], 
                     msg->attitude[2];
 
-    target_vel_ << msg->velocity_pos[0] * 1.2, 
+    imu_vel_ << msg->velocity_pos[0] * 2.0, 
                    msg->velocity_pos[1], 
-                   msg->velocity_pos[2], 
+                   msg->velocity_pos[2] * 1.5, 
                    msg->velocity_att[0], 
                    msg->velocity_att[1], 
                    msg->velocity_att[2];
@@ -144,11 +145,21 @@ void get_current_pose(k_api::BaseCyclic::BaseCyclicClient* base_cyclic) {
     float y = feedback.base().tool_pose_y();
     float z = feedback.base().tool_pose_z();
 
-    float theta_x = feedback.base().tool_pose_theta_x();
-    float theta_y = feedback.base().tool_pose_theta_y();
+    // base -> kinova: +x -> -y; +y -> +x
+    float theta_x = -feedback.base().tool_pose_theta_y();
+    float theta_y = feedback.base().tool_pose_theta_x();
     float theta_z = feedback.base().tool_pose_theta_z();
 
+    float arm_vel_x = feedback.base().tool_twist_linear_x();
+    float arm_vel_y = feedback.base().tool_twist_linear_y();
+    float arm_vel_z = feedback.base().tool_twist_linear_z();
+    float arm_omega_x = feedback.base().tool_twist_angular_x();
+    float arm_omega_y = feedback.base().tool_twist_angular_y();
+    float arm_omega_z = feedback.base().tool_twist_angular_z();
+
+
     current_pose_ << x, y, z, theta_x, theta_y, theta_z;
+    current_vel_ << arm_vel_x, arm_vel_y, arm_vel_z, arm_omega_x, arm_omega_y, arm_omega_z;
 }
 
 // ==========================================
@@ -156,10 +167,16 @@ void get_current_pose(k_api::BaseCyclic::BaseCyclicClient* base_cyclic) {
 // ==========================================
 bool xsens_pd_control(k_api::Base::BaseClient* base, k_api::BaseCyclic::BaseCyclicClient* base_cyclic) {
     
-    float Kp_pos = 2.0f;  
-    float Kp_att = 1.5f; 
+    // [新增] 用於 RQT Plot 的 Publisher
+    ros::NodeHandle nh;
+    ros::Publisher pub_target = nh.advertise<geometry_msgs::Point>("/debug/imu_pos", 1);
+    ros::Publisher pub_current = nh.advertise<geometry_msgs::Point>("/debug/current_pos", 1);
+    // ros::Publisher pub_error   = nh.advertise<geometry_msgs::Point>("/debug/error_pos", 1); // 選用
+
+    float Kp_pos = 1.0f;  
+    float Kp_att = 4.0f; 
     float MAX_LIN_VEL = 0.4f;
-    float MAX_ANG_VEL = 2.5f;
+    float MAX_ANG_VEL = 30.0f;
 
     std::cout << "Waiting for Xsens data..." << std::endl;
     while(ros::ok() && !g_data_received) {
@@ -173,15 +190,17 @@ bool xsens_pd_control(k_api::Base::BaseClient* base, k_api::BaseCyclic::BaseCycl
     ros::spinOnce(); 
     get_current_pose(base_cyclic);
 
-    Eigen::VectorXd offset_pose = target_pose_ - current_pose_;
-    offset_pose(3) = wrap_angle(offset_pose(3));
-    offset_pose(4) = wrap_angle(offset_pose(4));
-    offset_pose(5) = wrap_angle(offset_pose(5));
+    Eigen::VectorXd offset_pose = imu_pose_ - current_pose_;
+    Eigen::VectorXd imu_init = imu_pose_;
+    Eigen::VectorXd kinova_init = current_pose_;
+    desired_pose_.setZero();
 
-    std::cout << "Control Start! Press 'q' to quit. 't' to close gripper, 'g' to open." << std::endl;
+    cout << "[Initial] dthetax target: "<< imu_pose_(3)<<", current: "<< current_pose_(3) << ", offset: "<< offset_pose(3)<<endl;
+    // offset_pose(3) = wrap_angle(offset_pose(3));
+    // offset_pose(4) = wrap_angle(offset_pose(4));
+    // offset_pose(5) = wrap_angle(offset_pose(5));
 
-    // [注意] 移除 LOW_LEVEL_SERVOING 設定
-    // 因為我們要用 Base->SendTwistCommand，它屬於 High Level 指令
+    std::cout << "Control Start! RQT Plot Topics Ready." << std::endl;
     
     float gripper_pos = 0.0f; 
     float last_gripper_pos = -1.0f;
@@ -195,40 +214,84 @@ bool xsens_pd_control(k_api::Base::BaseClient* base, k_api::BaseCyclic::BaseCycl
             else if (c == 'g') gripper_pos = 0.0f; // Open
         }
 
-        // 僅當夾爪狀態改變時發送命令 (避免塞爆通訊)
         if (abs(gripper_pos - last_gripper_pos) > 0.01f) {
             send_gripper_command(base, gripper_pos);
             last_gripper_pos = gripper_pos;
         }
 
-        // 2. 更新數據 (讀取 feedback)
+        // 2. 更新數據
         ros::spinOnce();
         get_current_pose(base_cyclic);
 
         // 3. 計算誤差
         Eigen::VectorXd error(6);
-        error(0) = target_pose_(0) - offset_pose(0) - current_pose_(0);
-        error(1) = target_pose_(1) - offset_pose(1) - current_pose_(1);
-        error(2) = target_pose_(2) - offset_pose(2) - current_pose_(2);
-        error(3) = wrap_angle(target_pose_(3) - offset_pose(3) - current_pose_(3));
-        error(4) = wrap_angle(target_pose_(4) - offset_pose(4) - current_pose_(4));
-        error(5) = wrap_angle(target_pose_(5) - offset_pose(5) - current_pose_(5));
+        desired_pose_ = imu_pose_ - imu_init + kinova_init;
+        // Position Error
+        error(0) = desired_pose_(0) - current_pose_(0);
+        error(1) = desired_pose_(1) - current_pose_(1);
+        error(2) = desired_pose_(2) - current_pose_(2);
+        // Attitude Error
+        error(3) = wrap_angle(desired_pose_(3) - current_pose_(3));
+        error(4) = wrap_angle(desired_pose_(4) - current_pose_(4));
+        error(5) = wrap_angle(desired_pose_(5) - current_pose_(5));
+        // error(3) = desired_pose_(3) - current_pose_(3);
+        // error(4) = desired_pose_(4) - current_pose_(4);
+        // error(5) = desired_pose_(5) - current_pose_(5);
+        
+        // cout << "[Now] dx desired: "<< desired_pose_(0)<<", current: "<< current_pose_(0) << ", offset: "<< offset_pose(0)<<endl;
+        // cout << "[Now] dy desired: "<< desired_pose_(1)<<", current: "<< current_pose_(1) << ", offset: "<< offset_pose(1)<<endl;
+        // cout << "[Now] dz desired: "<< desired_pose_(2)<<", current: "<< current_pose_(2) << ", offset: "<< offset_pose(2)<<endl;
 
-        // 4. 計算控制命令
+        // cout << "[Now] dthetax desired: "<< desired_pose_(3)<<", current: "<< current_pose_(3) << ", offset: "<< offset_pose(3)<<endl;
+        // cout << "[Now] dthetay desired: "<< desired_pose_(4)<<", current: "<< current_pose_(4) << ", offset: "<< offset_pose(4)<<endl;
+        // cout << "[Now] dthetaz desired: "<< desired_pose_(5)<<", current: "<< current_pose_(5) << ", offset: "<< offset_pose(5)<<endl;
+
+        cout << "[current position] X:" << current_pose_(0) << ", Y:" << current_pose_(1) << ", Z:" << current_pose_(2) << endl;
+        cout << "[current position] thetaX:" << current_pose_(3) << ", thetaY:" << current_pose_(4) << ", thetaZ:" << current_pose_(5) << endl;
+
+        cout << "[current velocity] X:" << current_vel_(0) << ", Y:" << current_vel_(1) << ", Z:" << current_vel_(2) << endl;
+        cout << "[current velocity] thetaX:" << current_vel_(3) << ", thetaY:" << current_vel_(4) << ", thetaZ:" << current_vel_(5) << endl;
+
+        cout << "[target position] X:" << imu_pose_(0) << ", Y:" << imu_pose_(1) << ", Z:" << imu_pose_(2) << endl;
+        cout << "[target position] thetaX:" << imu_pose_(3) << ", thetaY:" << imu_pose_(4) << ", thetaZ:" << imu_pose_(5) << endl;
+        
+        // 4. [新增] 發送 Debug 數據給 RQT Plot
+        geometry_msgs::Point msg_target, msg_current, msg_error;
+        
+        // 為了方便繪圖，我們要把 Target 還原成「如果沒有 Offset 時機器人該去的位置」
+        // Robot_imu_Absolute = Human_Target - Offset
+        msg_target.x = imu_pose_(0) - offset_pose(0);
+        msg_target.y = imu_pose_(1) - offset_pose(1);
+        msg_target.z = imu_pose_(2) - offset_pose(2);
+        
+        msg_current.x = current_pose_(0);
+        msg_current.y = current_pose_(1);
+        msg_current.z = current_pose_(2);
+
+        // msg_error.x = error(0);
+        // msg_error.y = error(1);
+        // msg_error.z = error(2);
+
+        pub_target.publish(msg_target);
+        pub_current.publish(msg_current);
+        // pub_error.publish(msg_error);
+
+        // 5. 計算控制命令
         Eigen::VectorXd v_cmd(6);
-        for(int i=0; i<3; ++i) v_cmd(i) = target_vel_(i) + Kp_pos * error(i);
-        for(int i=3; i<6; ++i) v_cmd(i) = target_vel_(i) + Kp_att * error(i);
+        // for(int i=0; i<3; ++i) v_cmd(i) = imu_vel_(i) - Kp_pos * error(i);
+        // for(int i=3; i<6; ++i) v_cmd(i) = imu_vel_(i) - Kp_att * error(i);
+        for(int i=0; i<3; ++i) v_cmd(i) =  Kp_pos * error(i);
+        for(int i=3; i<6; ++i) v_cmd(i) =  Kp_att * error(i);
 
-        // 安全限速
         v_cmd(0) = clamp_val(v_cmd(0), MAX_LIN_VEL);
         v_cmd(1) = clamp_val(v_cmd(1), MAX_LIN_VEL);
         v_cmd(2) = clamp_val(v_cmd(2), MAX_LIN_VEL);
         v_cmd(3) = clamp_val(v_cmd(3), MAX_ANG_VEL);
         v_cmd(4) = clamp_val(v_cmd(4), MAX_ANG_VEL);
         v_cmd(5) = clamp_val(v_cmd(5), MAX_ANG_VEL);
+        
 
-        // 5. 發送 Twist 命令 (使用 Base Service)
-        // 這是解決您編譯錯誤的關鍵：使用正確的物件發送命令
+        // 6. 發送 Twist 命令
         auto command = k_api::Base::TwistCommand();
         command.set_reference_frame(k_api::Common::CARTESIAN_REFERENCE_FRAME_BASE);
         auto twist = command.mutable_twist();
@@ -242,11 +305,9 @@ bool xsens_pd_control(k_api::Base::BaseClient* base, k_api::BaseCyclic::BaseCycl
 
         try {
             base->SendTwistCommand(command);
-        } catch (...) {
-            // 忽略通訊瞬間丟失
-        }
+        } catch (...) {}
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(10)); // 100Hz
+        std::this_thread::sleep_for(std::chrono::milliseconds(10)); 
     }
     
     return true;
@@ -291,7 +352,7 @@ int main(int argc, char **argv) {
         success &= xsens_pd_control(base, base_cyclic);
     }
 
-    // Cleanup (修正這裡的拼寫錯誤)
+    
     session_manager_tcp->CloseSession();
     session_manager_udp->CloseSession();
     router_tcp->SetActivationStatus(false);

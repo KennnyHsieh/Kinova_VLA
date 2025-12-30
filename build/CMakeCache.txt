@@ -535,6 +535,9 @@ xmlrpcpp_DIR:PATH=/opt/ros/noetic/share/xmlrpcpp/cmake
 //Value Computed by CMake
 xsens_mtw_driver_BINARY_DIR:STATIC=/home/meb03b/yen_ws/build/xsens_mtw_driver
 
+//The directory containing a CMake configuration file for xsens_mtw_driver.
+xsens_mtw_driver_DIR:PATH=/home/meb03b/yen_ws/devel/share/xsens_mtw_driver/cmake
+
 //Value Computed by CMake
 xsens_mtw_driver_SOURCE_DIR:STATIC=/home/meb03b/yen_ws/src/xsens_mtw_driver
 

@@ -1,13 +1,14 @@
 <launch>
-    <node pkg="beginner_tutorials" type="my_xsens_converter" name="xsens_converter" output="screen">
-        
-        <remap from="/xsens/thorax_quat" to="/imu_00B47ADF"/>
+    <!-- <node pkg="beginner_tutorials" type="my_xsens_converter" name="xsens_converter" output="screen"> -->
+    <!-- <node pkg="beginner_tutorials" type="test_converter" name="xsens_converter" output="screen">  -->
+    <node pkg="beginner_tutorials" type="test_converter_V2" name="xsens_converter" output="screen">    
+        <remap from="/xsens/thorax_quat" to="/imu_00B47AED"/>
 
         <remap from="/xsens/elbow_quat"  to="/imu_00B47AE4"/>
 
         <remap from="/xsens/wrist_quat"  to="/imu_00B47ACF"/>
 
-        <remap from="/xsens/hand_quat"   to="/imu_00B47EC3"/>
+        <remap from="/xsens/hand_quat"   to="/imu_00B47AE9"/>
 
     </node>
 </launch>

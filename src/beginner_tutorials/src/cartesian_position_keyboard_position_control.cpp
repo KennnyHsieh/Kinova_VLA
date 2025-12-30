@@ -29,7 +29,8 @@ namespace k_api = Kinova::Api;
 #define PORT 10000
 
 // 移動設定
-const float DISPLACEMENT_STEP = 0.01f; // 每次移動 1cm
+const float DISPLACEMENT_STEP_LINEAR = 0.01f; // 每次移動 1cm
+const float DISPLACEMENT_STEP_ANGULAR = 1.0f; // 每次移動 1 degree
 constexpr auto ACTION_TIMEOUT = std::chrono::seconds{5};
 
 // ------------------------------------------------------------------
@@ -136,7 +137,7 @@ bool move_to_home_position(k_api::Base::BaseClient* base)
 // ------------------------------------------------------------------
 // 輔助函式：計算位移並執行 Action
 // ------------------------------------------------------------------
-bool apply_relative_movement(k_api::Base::BaseClient* base, k_api::BaseCyclic::BaseCyclicClient* base_cyclic, float dx, float dy, float dz)
+bool apply_relative_movement(k_api::Base::BaseClient* base, k_api::BaseCyclic::BaseCyclicClient* base_cyclic, float dx, float dy, float dz, float dthetax, float dthetay, float dthetaz)
 {
     try {
         // 1. 獲取當前位置 (Feedback)
@@ -154,9 +155,9 @@ bool apply_relative_movement(k_api::Base::BaseClient* base, k_api::BaseCyclic::B
         target_pose->set_x(feedback.base().tool_pose_x() + dx);
         target_pose->set_y(feedback.base().tool_pose_y() + dy);
         target_pose->set_z(feedback.base().tool_pose_z() + dz);
-        target_pose->set_theta_x(feedback.base().tool_pose_theta_x());
-        target_pose->set_theta_y(feedback.base().tool_pose_theta_y());
-        target_pose->set_theta_z(feedback.base().tool_pose_theta_z());
+        target_pose->set_theta_x(feedback.base().tool_pose_theta_x() + dthetax);
+        target_pose->set_theta_y(feedback.base().tool_pose_theta_y() + dthetay);
+        target_pose->set_theta_z(feedback.base().tool_pose_theta_z() + dthetaz);
 
         // 4. 設定監聽器
         std::promise<k_api::Base::ActionEvent> finish_promise;
@@ -226,9 +227,12 @@ bool run_position_keyboard_control(k_api::Base::BaseClient* base, k_api::BaseCyc
     std::cout << "\n========================================" << std::endl;
     std::cout << "   Position Control Mode (Relative Step)" << std::endl;
     std::cout << "========================================" << std::endl;
-    std::cout << " [W/S] X-Axis (+/- 1cm)" << std::endl;
-    std::cout << " [A/D] Y-Axis (+/- 1cm)" << std::endl;
-    std::cout << " [R/F] Z-Axis (+/- 1cm)" << std::endl;
+    // std::cout << " [W/S] X-Axis (+/- 1cm)" << std::endl;
+    // std::cout << " [A/D] Y-Axis (+/- 1cm)" << std::endl;
+    // std::cout << " [R/F] Z-Axis (+/- 1cm)" << std::endl;
+    std::cout << " [W/S] theta-X (+/- 1 degree)" << std::endl;
+    std::cout << " [A/D] theta-Y (+/- 1 degree)" << std::endl;
+    std::cout << " [R/F] theta-Z (+/- 1 degree)" << std::endl;
     std::cout << " [SPACE] EMERGENCY STOP" << std::endl;
     std::cout << "========================================" << std::endl;
 
@@ -240,18 +244,28 @@ bool run_position_keyboard_control(k_api::Base::BaseClient* base, k_api::BaseCyc
         if (key != -1)
         {
             float dx = 0.0f, dy = 0.0f, dz = 0.0f;
+            float dthetax = 0.0f, dthetay = 0.0f, dthetaz = 0.0f;
             bool command_valid = false;
 
             switch(key)
             {
-                case 'w': case 'W': dx = DISPLACEMENT_STEP; command_valid = true; break;
-                case 's': case 'S': dx = -DISPLACEMENT_STEP; command_valid = true; break;
+                // case 'w': case 'W': dx = DISPLACEMENT_STEP_LINEAR; command_valid = true; break;
+                // case 's': case 'S': dx = -DISPLACEMENT_STEP_LINEAR; command_valid = true; break;
                 
-                case 'a': case 'A': dy = DISPLACEMENT_STEP; command_valid = true; break;
-                case 'd': case 'D': dy = -DISPLACEMENT_STEP; command_valid = true; break;
+                // case 'a': case 'A': dy = DISPLACEMENT_STEP_LINEAR; command_valid = true; break;
+                // case 'd': case 'D': dy = -DISPLACEMENT_STEP_LINEAR; command_valid = true; break;
 
-                case 'r': case 'R': dz = DISPLACEMENT_STEP; command_valid = true; break;
-                case 'f': case 'F': dz = -DISPLACEMENT_STEP; command_valid = true; break;
+                // case 'r': case 'R': dz = DISPLACEMENT_STEP_LINEAR; command_valid = true; break;
+                // case 'f': case 'F': dz = -DISPLACEMENT_STEP_LINEAR; command_valid = true; break;
+
+                case 'w': case 'W': dthetax = DISPLACEMENT_STEP_ANGULAR; command_valid = true; break;
+                case 's': case 'S': dthetax = -DISPLACEMENT_STEP_ANGULAR; command_valid = true; break;
+                
+                case 'a': case 'A': dthetay = DISPLACEMENT_STEP_ANGULAR; command_valid = true; break;
+                case 'd': case 'D': dthetay = -DISPLACEMENT_STEP_ANGULAR; command_valid = true; break;
+
+                case 'r': case 'R': dthetaz = DISPLACEMENT_STEP_ANGULAR; command_valid = true; break;
+                case 'f': case 'F': dthetaz = -DISPLACEMENT_STEP_ANGULAR; command_valid = true; break;
 
                 case ' ': // EMERGENCY STOP
                     std::cout << "\n!!! EMERGENCY STOP TRIGGERED !!!" << std::endl;
@@ -264,8 +278,9 @@ bool run_position_keyboard_control(k_api::Base::BaseClient* base, k_api::BaseCyc
 
             if (running && command_valid)
             {
-                std::cout << "Executing Move -> X:" << dx << " Y:" << dy << " Z:" << dz << " ... ";
-                bool result = apply_relative_movement(base, base_cyclic, dx, dy, dz);
+                std::cout << "Executing Move -> X:" << dx << " Y:" << dy << " Z:" << dz << std::endl;
+                std::cout << "Executing Move -> thetaX:" << dthetax << " thetaY:" << dthetay << " thetaZ:" << dthetaz << std::endl;
+                bool result = apply_relative_movement(base, base_cyclic, dx, dy, dz, dthetax, dthetay, dthetaz);
                 if(result) std::cout << "Done." << std::endl;
             }
         }

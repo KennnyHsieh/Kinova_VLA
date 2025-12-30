@@ -22,14 +22,15 @@ set(CMAKE_TARGET_DEFINITIONS_C
 set(CMAKE_C_TARGET_INCLUDE_PATH
   "/home/meb03b/yen_ws/devel/include"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include"
+  "/home/meb03b/yen_ws/src/xsens_mtw_driver/include"
+  "/opt/ros/noetic/include"
+  "/opt/ros/noetic/share/xmlrpcpp/cmake/../../../include/xmlrpcpp"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/client"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/common"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/messages"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/client_stubs"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/cxxopts"
-  "/opt/ros/noetic/include"
-  "/opt/ros/noetic/share/xmlrpcpp/cmake/../../../include/xmlrpcpp"
   "/usr/include/eigen3"
   )
 set(CMAKE_DEPENDS_CHECK_CXX
@@ -54,14 +55,15 @@ set(CMAKE_TARGET_DEFINITIONS_CXX
 set(CMAKE_CXX_TARGET_INCLUDE_PATH
   "/home/meb03b/yen_ws/devel/include"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include"
+  "/home/meb03b/yen_ws/src/xsens_mtw_driver/include"
+  "/opt/ros/noetic/include"
+  "/opt/ros/noetic/share/xmlrpcpp/cmake/../../../include/xmlrpcpp"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/client"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/common"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/messages"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/client_stubs"
   "/home/meb03b/yen_ws/src/beginner_tutorials/include/cxxopts"
-  "/opt/ros/noetic/include"
-  "/opt/ros/noetic/share/xmlrpcpp/cmake/../../../include/xmlrpcpp"
   "/usr/include/eigen3"
   )
 

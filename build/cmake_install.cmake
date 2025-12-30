@@ -146,8 +146,8 @@ endif()
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
   include("/home/meb03b/yen_ws/build/gtest/cmake_install.cmake")
-  include("/home/meb03b/yen_ws/build/beginner_tutorials/cmake_install.cmake")
   include("/home/meb03b/yen_ws/build/xsens_mtw_driver/cmake_install.cmake")
+  include("/home/meb03b/yen_ws/build/beginner_tutorials/cmake_install.cmake")
 
 endif()
 

@@ -4,6 +4,7 @@
 beginner_tutorials/CMakeFiles/mylibary.dir/src/conio.c.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/conio.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/conio.c.o: /home/meb03b/yen_ws/src/beginner_tutorials/src/conio.c
 
+beginner_tutorials/CMakeFiles/mylibary.dir/src/HumanState.cpp.o: /home/meb03b/yen_ws/devel/include/xsens_mtw_driver/xsens2kinova.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/HumanState.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/ExceptionTypes.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/HumanState.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/HumanState.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/HumanState.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/KinovaGen3Model.h
@@ -73,6 +74,7 @@ beginner_tutorials/CMakeFiles/mylibary.dir/src/HumanState.cpp.o: /opt/ros/noetic
 beginner_tutorials/CMakeFiles/mylibary.dir/src/HumanState.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/HumanState.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
 
+beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /home/meb03b/yen_ws/devel/include/beginner_tutorials/kinovaMsg.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/ExceptionTypes.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/KinovaConfig.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/KinovaGen3Model.h
@@ -183,6 +185,7 @@ beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noet
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noetic/include/ros/message.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noetic/include/ros/message_event.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noetic/include/ros/message_forward.h
+beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noetic/include/ros/message_operations.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noetic/include/ros/message_traits.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noetic/include/ros/names.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/KinovaConfig.cpp.o: /opt/ros/noetic/include/ros/node_handle.h
@@ -232,6 +235,7 @@ beginner_tutorials/CMakeFiles/mylibary.dir/src/Matrix.cpp.o: /home/meb03b/yen_ws
 beginner_tutorials/CMakeFiles/mylibary.dir/src/Matrix.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/Matrix.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/Matrix.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/src/Matrix.cpp
 
+beginner_tutorials/CMakeFiles/mylibary.dir/src/controller.cpp.o: /home/meb03b/yen_ws/devel/include/xsens_mtw_driver/xsens2kinova.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/controller.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/ExceptionTypes.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/controller.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/HumanState.h
 beginner_tutorials/CMakeFiles/mylibary.dir/src/controller.cpp.o: /home/meb03b/yen_ws/src/beginner_tutorials/include/beginner_tutorials/KinovaGen3Model.h

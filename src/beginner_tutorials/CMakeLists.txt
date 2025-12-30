@@ -14,6 +14,7 @@ find_package(catkin REQUIRED COMPONENTS
   std_msgs
   message_generation
   message_filters
+  xsens_mtw_driver
 )             
 
 find_package(Eigen3 REQUIRED)
@@ -22,6 +23,7 @@ find_package(Eigen3 REQUIRED)
 add_message_files(FILES
   kinovaMsg.msg
 )
+
 
 generate_messages(
   DEPENDENCIES
@@ -35,6 +37,8 @@ catkin_package(CATKIN_DEPENDS
 # include_directories 官方文件 https://cmake.org/cmake/help/latest/command/include_directories.html
 # (推薦) target_include_directories 官方文件 https://cmake.org/cmake/help/latest/command/target_include_directories.html
 include_directories(
+  include
+  ${catkin_INCLUDE_DIRS}
   ${PROJECT_SOURCE_DIR}/include
   ${PROJECT_SOURCE_DIR}/include/${PROJECT_NAME}
   ${PROJECT_SOURCE_DIR}/include/client
@@ -59,6 +63,9 @@ target_sources(mylibary
   ${PROJECT_SOURCE_DIR}/src/HumanState.cpp
 )
 
+# [修正 2] 必須加入這行，確保 HumanState.cpp 編譯前能找到 xsens 的標頭檔
+add_dependencies(mylibary xsens_mtw_driver_generate_messages_cpp)
+
 ## 連接函式庫
 # include_directories 官方文件 https://cmake.org/cmake/help/latest/command/link_libraries.html
 # (推薦) target_link_libraries 官方文件 https://cmake.org/cmake/help/latest/command/target_link_libraries.html#command:target_link_libraries
@@ -71,29 +78,34 @@ link_libraries(
 )
 
 # 生成執行檔
-# ---------------- gravity_compensation ------------------
-add_executable(gravity_compensation src/gravity_compensation.cpp src/utilities.cpp)
-
-# ---------------- cartesian_xsens_velocity_control ------------------
-add_executable(cartesian_xsens_velocity_control src/cartesian_xsens_velocity_control.cpp src/utilities.cpp)
 
 # ---------------- cartesian_xsens_pd_control ------------------
 add_executable(cartesian_xsens_pd_control src/cartesian_xsens_pd_control.cpp src/utilities.cpp)
 
 # 1. 定義執行檔名稱與來源檔案
 add_executable(my_xsens_converter src/xsens_to_kinova_converter.cpp)
-
-add_executable(simple_gripper_test src/simple_gripper_test.cpp src/utilities.cpp)
-
 # 2. 連結必要的函式庫 (包含 Eigen)
 target_link_libraries(my_xsens_converter ${catkin_LIBRARIES} ${Eigen3_LIBRARIES})
-
 # 3. 確保訊息標頭檔先產生再編譯 (避免找不到 xsens2kinova.h 錯誤)
 add_dependencies(my_xsens_converter xsens_mtw_driver_generate_messages_cpp)
 
+# 1. 定義執行檔名稱與來源檔案
+add_executable(test_converter src/test_converter.cpp)
+target_link_libraries(test_converter ${catkin_LIBRARIES} ${Eigen3_LIBRARIES})
+add_dependencies(test_converter xsens_mtw_driver_generate_messages_cpp)
 
+#------------------------
+add_executable(test_converter_V1 src/test_converter_V1.cpp)
+target_link_libraries(test_converter_V1 ${catkin_LIBRARIES} ${Eigen3_LIBRARIES})
+add_dependencies(test_converter_V1 xsens_mtw_driver_generate_messages_cpp)
 
+add_executable(test_converter_V2 src/test_converter_V2.cpp)
+target_link_libraries(test_converter_V2 ${catkin_LIBRARIES} ${Eigen3_LIBRARIES})
+add_dependencies(test_converter_V2 xsens_mtw_driver_generate_messages_cpp)
 
+add_executable(cartesian_position_keyboard_position_control src/cartesian_position_keyboard_position_control.cpp src/utilities.cpp)
+add_executable(cartesian_xsens_pd_control_V1 src/cartesian_xsens_pd_control_V1.cpp src/utilities.cpp)
+add_executable(cartesian_xsens_pd_control_V2 src/cartesian_xsens_pd_control_V2.cpp src/utilities.cpp)
 
 ## System dependencies are found with CMake's conventions
 # find_package(Boost REQUIRED COMPONENTS system)
